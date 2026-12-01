@@ -57,7 +57,9 @@ const getGuestFallbackToken = async () => {
     });
     return ims.getAccessToken()?.token || null;
   } catch (e) {
-    window.lana?.log(`PDF Spaces: guest token fallback failed — ${e?.message}`, lanaOptions);
+    // imslib rejects with plain objects/strings, not always Error instances.
+    const reason = e?.message || e?.error || (typeof e === 'string' ? e : JSON.stringify(e));
+    window.lana?.log(`PDF Spaces: guest token fallback failed — ${reason}`, lanaOptions);
     return null;
   }
 };
@@ -305,6 +307,18 @@ function setupCarouselNav(element, container) {
   }
 }
 
+// Keep the block on the page when the API fails: show any authored fallback,
+// otherwise a short localizable message (instead of silently disappearing).
+function showUnavailable(element) {
+  element.classList.add('pdf-spaces-unavailable');
+  const hasAuthoredContent = element.textContent.trim() || element.querySelector('img, picture, a');
+  if (hasAuthoredContent) return;
+  const msg = createTag('p', { class: 'pdf-spaces-message', role: 'status' });
+  msg.textContent = window.mph?.['pdf-spaces-unavailable']
+    || 'PDF Spaces are unavailable right now. Please try again later.';
+  element.replaceChildren(msg);
+}
+
 export default async function init(element) {
   ({ createTag, loadBlock, getConfig } = await import(`${miloLibs}/utils/utils.js`));
   await loadPlaceholders(['pdf-spaces']);
@@ -323,7 +337,7 @@ export default async function init(element) {
       : all.filter((s) => matchesCategory(s.category, category));
   } catch (err) {
     window.lana?.log(`PDF Spaces: fetch failed — ${err.message}`, lanaOptions);
-    element.remove();
+    showUnavailable(element);
     return;
   }
 

@@ -10,6 +10,12 @@
   display: none;
 }
 
+.pdf-spaces-gallery .pdf-spaces-message {
+  margin: 0;
+  padding: var(--spacing-m, 24px) 0;
+  text-align: center;
+}
+
 /* Full-bleed radial glow mirroring the authored Lifestyle section background. */
 .pdf-spaces-gallery::before {
   content: "";

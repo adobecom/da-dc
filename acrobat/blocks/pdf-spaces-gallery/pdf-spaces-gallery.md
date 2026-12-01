@@ -17,16 +17,21 @@ so a.com stays in sync with the in-product list automatically.
   `pdf-spaces-gallery (featured | productivity | lifestyle | all)`.
   `(all)` shows everything; no variant → `featured`. No other rows needed.
 - **Required:** add `ims-cid = acrobatmiloguest` and `ims-guest = TRUE` to the
-  page **metadata** block. Without it the block silently removes itself (no
-  visible error for authors).
+  page **metadata** block. Without it the API call fails and the block shows
+  its fallback (see below).
 - Localizable strings via the locale's `placeholders.json`: `pdf-spaces-cta`
   (button, default "Explore now"), `pdf-spaces-prev` / `pdf-spaces-next` (arrow
-  aria-labels), `pdf-spaces-label` (gallery region label). These keys are not in
+  aria-labels), `pdf-spaces-label` (gallery region label),
+  `pdf-spaces-unavailable` (message shown when the API fails). These keys are not in
   the `dc-shared` placeholder sheets yet — the block falls back to English, so
   en-US ships without them; **for localization, add the `pdf-spaces-*` keys to
   the `{locale}/dc-shared` placeholder sheets per locale.**
 - The API assigns one category per space, so a space may appear in only one tab.
-- If the API is unavailable the block hides itself (no fallback content yet).
+- If the API is unavailable the block stays on the page: any content authored
+  inside the block is kept as a fallback; otherwise a short "unavailable"
+  message is shown. (A category with no matching spaces still hides the block.)
+- A stale signed-in session (refresh fails with `invalid_credentials`) falls
+  back to a guest token, so the gallery still loads for those users.
 
 ## Data flow
 
