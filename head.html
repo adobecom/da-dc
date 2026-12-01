@@ -189,7 +189,8 @@
   flagMeta.content = 'true';
 </script>
 <script>
-  if (document.querySelector('meta[name="personalization-v2"]')) {
+  if (document.querySelector('meta[name="target"][content="on"]')
+    && document.querySelector('meta[name="personalization-v2"][content="on"]')) {
     import(`${setLibs('/libs')}/martech/helpers.js`)
       .then(({ startEarlyTargetInteraction }) => startEarlyTargetInteraction())
       .catch(() => {});
