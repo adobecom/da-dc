@@ -30,8 +30,10 @@ so a.com stays in sync with the in-product list automatically.
 - If the API is unavailable the block stays on the page: any content authored
   inside the block is kept as a fallback; otherwise a short "unavailable"
   message is shown. (A category with no matching spaces still hides the block.)
-- A stale signed-in session (refresh fails with `invalid_credentials`) falls
-  back to a guest token, so the gallery still loads for those users.
+- Known limitation: a browser with an expired Adobe sign-in gets
+  `invalid_credentials` from IMS (sign-in cookies are sent with the request), so
+  no token is issued and the fallback is shown. Incognito, or signing in/out
+  again, works. This can't be worked around from the page.
 
 ## Data flow
 

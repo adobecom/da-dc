@@ -42,28 +42,6 @@ const attemptTokenRefresh = async () => {
   return refreshResult;
 };
 
-// A stale user session cannot refresh (invalid_credentials); drop it and mint a guest token.
-// imslib has no public API for this, so it uses the internal tokenService.
-const getGuestFallbackToken = async () => {
-  try {
-    const ims = window.adobeIMS;
-    if (!ims?.tokenService?.getGuestToken) return null;
-    ims.tokenService.purge?.();
-    await ims.tokenService.getGuestToken({}, {
-      enableGuestAccounts: true,
-      enableGuestTokenForceRefresh: true,
-      enableGuestBotDetection: true,
-      guestBotDetectionProvider: 'bfp',
-    });
-    return ims.getAccessToken()?.token || null;
-  } catch (e) {
-    // imslib rejects with plain objects/strings, not always Error instances.
-    const reason = e?.message || e?.error || (typeof e === 'string' ? e : JSON.stringify(e));
-    window.lana?.log(`PDF Spaces: guest token fallback failed — ${reason}`, lanaOptions);
-    return null;
-  }
-};
-
 const getImsToken = async () => {
   const RETRY_WAIT = 2000;
   try {
@@ -75,7 +53,7 @@ const getImsToken = async () => {
       await new Promise((r) => { setTimeout(r, RETRY_WAIT); });
       const retry = await attemptTokenRefresh();
       if (!retry.error) return retry.token?.token;
-      return getGuestFallbackToken();
+      return null;
     }
     return accessToken?.token;
   } catch (error) {
