@@ -30,10 +30,12 @@ so a.com stays in sync with the in-product list automatically.
 - If the API is unavailable the block stays on the page: any content authored
   inside the block is kept as a fallback; otherwise a short "unavailable"
   message is shown. (A category with no matching spaces still hides the block.)
-- Known limitation: a browser with an expired Adobe sign-in gets
-  `invalid_credentials` from IMS (sign-in cookies are sent with the request), so
-  no token is issued and the fallback is shown. Incognito, or signing in/out
-  again, works. This can't be worked around from the page.
+- Expired sign-in: `adobeIMS` sends the old IMS sign-in cookie, and IMS answers
+  `invalid_credentials` (HTTP 200 with an error body). After both refresh
+  attempts fail, the block requests a guest token directly from IMS
+  (`/ims/check/v6/token`, `guest_allowed=true`) with `credentials: 'omit'`, so
+  the cookie isn't sent. That token is used only by this block and isn't stored
+  in `adobeIMS`. The fallback message shows only if this request fails too.
 
 ## Data flow
 

@@ -42,6 +42,31 @@ const attemptTokenRefresh = async () => {
   return refreshResult;
 };
 
+const IMS_CHECK_TOKEN_PROD = 'https://adobeid-na1.services.adobe.com/ims/check/v6/token';
+const IMS_CHECK_TOKEN_STAGE = 'https://adobeid-na1-stg1.services.adobe.com/ims/check/v6/token';
+
+// An expired sign-in cookie makes IMS answer check_token with invalid_credentials.
+// adobeIMS always sends that cookie, so call IMS directly with credentials: 'omit'
+// to get a guest token. The token is used only by this block (not stored in adobeIMS).
+const getCookielessGuestToken = async () => {
+  try {
+    const { client_id: clientId, scope, environment } = window.adobeid || {};
+    if (!clientId || !scope) return null;
+    const url = environment === 'prod' ? IMS_CHECK_TOKEN_PROD : IMS_CHECK_TOKEN_STAGE;
+    const resp = await fetch(url, {
+      method: 'POST',
+      credentials: 'omit',
+      body: new URLSearchParams({ client_id: clientId, scope, guest_allowed: 'true' }),
+    });
+    const data = await resp.json();
+    if (resp.ok && data?.access_token) return data.access_token;
+    throw new Error(data?.error || `HTTP ${resp.status}`);
+  } catch (e) {
+    window.lana?.log(`PDF Spaces: cookieless guest token failed — ${e?.message}`, lanaOptions);
+    return null;
+  }
+};
+
 const getImsToken = async () => {
   const RETRY_WAIT = 2000;
   try {
@@ -53,7 +78,7 @@ const getImsToken = async () => {
       await new Promise((r) => { setTimeout(r, RETRY_WAIT); });
       const retry = await attemptTokenRefresh();
       if (!retry.error) return retry.token?.token;
-      return null;
+      return getCookielessGuestToken();
     }
     return accessToken?.token;
   } catch (error) {

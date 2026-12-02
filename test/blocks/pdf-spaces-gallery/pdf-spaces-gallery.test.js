@@ -263,6 +263,75 @@ describe('pdf-spaces-gallery coverage extras', () => {
     expect(result).to.equal(null);
   });
 
+  describe('cookieless guest token fallback', () => {
+    let clock;
+    const failingIms = () => ({
+      getAccessToken: () => null,
+      refreshToken: () => Promise.reject(new Error('invalid_credentials')),
+    });
+    const runGetImsToken = async () => {
+      const p = testables.getImsToken();
+      await clock.tickAsync(2100);
+      return p;
+    };
+
+    beforeEach(() => {
+      clock = sinon.useFakeTimers();
+      window.adobeIMS = failingIms();
+      window.adobeid = { client_id: 'acrobatmiloguest', scope: 'AdobeID,openid', environment: 'stg1' };
+    });
+
+    afterEach(() => {
+      clock.restore();
+      delete window.adobeid;
+    });
+
+    it('requests a guest token from stage IMS without cookies', async () => {
+      window.lana = { log: () => {} };
+      const fetchStub = sinon.stub(window, 'fetch').resolves({ ok: true, status: 200, json: async () => ({ access_token: 'guest' }) });
+      expect(await runGetImsToken()).to.equal('guest');
+      const [url, opts] = fetchStub.firstCall.args;
+      expect(url).to.equal('https://adobeid-na1-stg1.services.adobe.com/ims/check/v6/token');
+      expect(opts.method).to.equal('POST');
+      expect(opts.credentials).to.equal('omit');
+      expect(opts.body.get('client_id')).to.equal('acrobatmiloguest');
+      expect(opts.body.get('scope')).to.equal('AdobeID,openid');
+      expect(opts.body.get('guest_allowed')).to.equal('true');
+    });
+
+    it('uses the prod IMS endpoint on prod', async () => {
+      window.lana = { log: () => {} };
+      window.adobeid.environment = 'prod';
+      const fetchStub = sinon.stub(window, 'fetch').resolves({ ok: true, status: 200, json: async () => ({ access_token: 'guest' }) });
+      await runGetImsToken();
+      expect(fetchStub.firstCall.args[0]).to.equal('https://adobeid-na1.services.adobe.com/ims/check/v6/token');
+    });
+
+    it('returns null and logs when IMS answers 200 with an error body', async () => {
+      const log = sinon.spy();
+      window.lana = { log };
+      sinon.stub(window, 'fetch').resolves({ ok: true, status: 200, json: async () => ({ error: 'invalid_credentials' }) });
+      expect(await runGetImsToken()).to.equal(null);
+      expect(log.calledWithMatch('invalid_credentials')).to.be.true;
+    });
+
+    it('returns null when the request fails', async () => {
+      const log = sinon.spy();
+      window.lana = { log };
+      sinon.stub(window, 'fetch').rejects(new Error('network'));
+      expect(await runGetImsToken()).to.equal(null);
+      expect(log.calledWithMatch('cookieless guest token failed')).to.be.true;
+    });
+
+    it('skips the request when IMS config is missing', async () => {
+      window.lana = { log: () => {} };
+      delete window.adobeid;
+      const fetchStub = sinon.stub(window, 'fetch');
+      expect(await runGetImsToken()).to.equal(null);
+      expect(fetchStub.called).to.be.false;
+    });
+  });
+
   it('fetchCuratedSpaces waits for IMS and fails when it never loads', async () => {
     const clock = sinon.useFakeTimers();
     delete window.adobeIMS;
