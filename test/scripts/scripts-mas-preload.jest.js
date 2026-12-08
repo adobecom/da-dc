@@ -62,6 +62,26 @@ describe('M@S fragment preload', () => {
     expect(url.searchParams.get('country')).toBe('FR');
   });
 
+  it.each([
+    ['/el', 'el_GR'],
+    ['/zh-hant', 'zh_TW'],
+  ])('uses the page language for %s without geo detection', async (prefix, locale) => {
+    await loadScripts({ prefix });
+    const [url] = await waitForPreloads(1);
+    expect(url.searchParams.get('locale')).toBe(locale);
+    expect(url.searchParams.has('country')).toBe(false);
+  });
+
+  it.each([
+    ['/el', 'cy', 'el_GR'],
+    ['/zh-hant', 'mo', 'zh_TW'],
+  ])('preserves the %s language for a %s visitor', async (prefix, market, locale) => {
+    await loadScripts({ prefix, geoDetection: 'on', market });
+    const [url] = await waitForPreloads(1);
+    expect(url.searchParams.get('locale')).toBe(locale);
+    expect(url.searchParams.get('country')).toBe(market.toUpperCase());
+  });
+
   it('applies the market locale override on a page from another market', async () => {
     await loadScripts({ geoDetection: 'true', market: 'au' });
     const [url] = await waitForPreloads(1);
