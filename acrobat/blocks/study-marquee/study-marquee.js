@@ -21,6 +21,8 @@ const ICONS = {
 };
 
 const MB100 = 104857600;
+const MB20 = 20971520;
+const DOC_ONLY = ['.pdf', '.doc', '.docx'];
 const STUDY_FILES = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.rtf', '.txt', '.text', '.vtt'];
 const STUDY_FILES_EXTENDED = [...STUDY_FILES, '.eml', '.msg', '.jpg', '.jpeg', '.png', '.tif', '.tiff'];
 const STUDY_GENAI = {
@@ -42,6 +44,7 @@ const group = (verbs, config) => verbs.reduce((acc, v) => { acc[v] = config; ret
 const SIGNED_IN_UPLOAD_VERBS = new Set(['gen-presentation-v2', 'interactive-report', 'stylize']);
 
 export const LIMITS = {
+  'resume-builder': { maxFileSize: MB20, acceptedFiles: DOC_ONLY, maxNumFiles: 1, genAI: true },
   ...group(['quiz-maker', 'flashcard-maker', 'mindmap-maker', 'cheat-sheet'], STUDY_GENAI),
   ...group(['gen-presentation-v2', 'interactive-report', 'stylize'], { ...STUDY_GENAI_SINGLE, acceptedFiles: ['.pdf'] }),
 };
