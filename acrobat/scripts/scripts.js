@@ -47,7 +47,8 @@ const getLocale = (locales, pathname = window.location.pathname) => {
   const LANGSTORE = 'langstore';
   const split = pathname.split('/');
   const localeString = split[1];
-  const locale = locales[localeString] || locales[''];
+  // Copy: mutating the shared locales leaks `region` into Milo Lingo region matching.
+  const locale = { ...(locales[localeString] || locales['']) };
   if (localeString === LANGSTORE) {
     locale.prefix = `/${localeString}/${split[2]}`;
     if (
