@@ -42,23 +42,26 @@ const config = {
     : [['html', { outputFolder: 'test-html-results' }], ['list'], ['./nala/utils/base-reporter.js']],
   use: {
     actionTimeout: 60000,
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     baseURL: baseUrlWithoutTrailingSlash(
       process.env.PR_BRANCH_LIVE_URL
       || process.env.LOCAL_TEST_LIVE_URL
-      || BASE_URLS.main,
+      || BASE_URLS.prod,
     ),
   },
   projects: [
     {
       name: `${PROJECT}-live-chromium`,
+      testIgnore: '**/*.mobile.test.js',
       use: {
         ...devices['Desktop Chrome'],
+        channel: 'chromium',
         userAgent: USER_AGENT_DESKTOP,
       },
     },
     {
       name: `${PROJECT}-live-firefox`,
+      testIgnore: '**/*.mobile.test.js',
       use: {
         ...devices['Desktop Firefox'],
         userAgent: USER_AGENT_DESKTOP,
@@ -66,6 +69,7 @@ const config = {
     },
     {
       name: `${PROJECT}-live-webkit`,
+      testIgnore: '**/*.mobile.test.js',
       use: {
         ...devices['Desktop Safari'],
         userAgent: USER_AGENT_DESKTOP,
@@ -73,13 +77,16 @@ const config = {
     },
     {
       name: 'mobile-chrome-pixel5',
+      testMatch: '**/*.mobile.test.js',
       use: {
         ...devices['Pixel 5'],
+        channel: 'chromium',
         userAgent: USER_AGENT_MOBILE_CHROME,
       },
     },
     {
       name: 'mobile-safari-iPhone12',
+      testMatch: '**/*.mobile.test.js',
       use: {
         ...devices['iPhone 12'],
         userAgent: USER_AGENT_MOBILE_SAFARI,

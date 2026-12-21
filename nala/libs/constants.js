@@ -6,9 +6,9 @@ const DEFAULT_ORG = 'adobecom';
 // Default fallback BASE_URLS (not project-specific)
 const BASE_URLS = {
   local: 'http://localhost:3000',
-  stage: `http://stage--${DEFAULT_REPO}--${DEFAULT_ORG}.aem.live`,
+  stage: 'https://stage.acrobat.adobe.com',
   main: `https://main--${DEFAULT_REPO}--${DEFAULT_ORG}.aem.live`,
-  prod: 'https://www.adobe.com',
+  prod: 'https://acrobat.adobe.com',
 };
 
 // Utility function to generate branch live URLs dynamically

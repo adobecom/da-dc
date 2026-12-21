@@ -76,7 +76,7 @@ async function getCircleCIBranchLiveUrl() {
 }
 
 async function getLocalNonGitBranchLiveUrl() {
-  const localTestLiveUrl = process.env.LOCAL_TEST_LIVE_URL || BASE_URLS.local;
+  const localTestLiveUrl = process.env.PR_BRANCH_LIVE_URL || process.env.LOCAL_TEST_LIVE_URL || BASE_URLS.prod;
   console.info(`✅ Using Non-Git Local Test URL: ${localTestLiveUrl}`);
   process.env.PR_BRANCH_LIVE_URL = localTestLiveUrl;
 }
@@ -96,7 +96,7 @@ async function getLocalBranchLiveUrl() {
         cwd: localGitRootDir,
         encoding: 'utf-8',
       }).trim();
-      const localTestLiveUrl = process.env.LOCAL_TEST_LIVE_URL || BASE_URLS.local;
+      const localTestLiveUrl = process.env.PR_BRANCH_LIVE_URL || process.env.LOCAL_TEST_LIVE_URL || BASE_URLS.prod;
       console.info(`✅ Git ORG: ${localOrg}, REPO: ${localRepo}, Branch: ${localBranch}`);
       console.info(`✅ Local Test Live URL: ${localTestLiveUrl}`);
       process.env.PR_BRANCH_LIVE_URL = localTestLiveUrl;
