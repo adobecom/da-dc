@@ -17,6 +17,7 @@ jobs:
   nala-tests:
     name: Nala E2E — ${{ matrix.browser }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -44,6 +45,7 @@ jobs:
         run: chmod +x ./nala/utils/pr.run.sh
 
       - name: Run Nala Tests — ${{ matrix.browser }}
+        timeout-minutes: 15
         run: ./nala/utils/pr.run.sh
         env:
           BROWSER: ${{ matrix.browser }}
