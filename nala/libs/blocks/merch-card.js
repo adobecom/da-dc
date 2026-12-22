@@ -24,6 +24,32 @@ export default class MerchCards {
     }
   }
 
+  async verifyExpectedCards(expectedCards, { currency } = {}) {
+    await this.container.scrollIntoViewIfNeeded();
+    await expect(this.cards, 'Locale card count').toHaveCount(expectedCards.length, { timeout: 60000 });
+    for (const { title, priceOsi, offers } of expectedCards) {
+      const priceSelector = `[slot="heading-m"] span[is="inline-price"][data-template="price"][data-wcs-osi="${priceOsi}"]`;
+      const card = this.cards.filter({ has: this.container.page().locator(priceSelector) });
+      await expect(card, `Card with price offer ${priceOsi}`).toHaveCount(1, { timeout: 30000 });
+      await card.scrollIntoViewIfNeeded();
+      await expect(card.locator('[slot^="heading"]').first()).toHaveText(title);
+      const price = card.locator(priceSelector);
+      await expect(price).toHaveCount(1);
+      await expect(price).toBeVisible();
+
+      const checkoutLinks = card.locator('a[is="checkout-link"]').filter({ visible: true });
+      await expect(checkoutLinks, `${title} checkout offer count`).toHaveCount(offers.length, { timeout: 30000 });
+      for (const osi of offers) {
+        const link = checkoutLinks.and(card.locator(`[data-wcs-osi="${osi}"]`));
+        await expect(link, `${title} checkout offer ${osi}`).toHaveCount(1, { timeout: 30000 });
+        await expect(link).toBeEnabled();
+        await expect(link).toHaveClass(RESOLVED, { timeout: 30000 });
+        await expect(link).toHaveAttribute('href', CHECKOUT_URL);
+      }
+      await MerchCards.verifyCard(card, { currency });
+    }
+  }
+
   static async verifyCard(card, { currency } = {}) {
     await card.scrollIntoViewIfNeeded();
     await expect(card.locator('[slot^="heading"]').first()).not.toBeEmpty();
@@ -42,6 +68,7 @@ export default class MerchCards {
     const buttons = card.locator('a.con-button').filter({ visible: true });
     await expect(buttons.first()).toBeVisible();
     for (let i = 0; i < await buttons.count(); i += 1) {
+      await expect(buttons.nth(i)).toBeEnabled();
       await expect(buttons.nth(i)).not.toBeEmpty();
       await expect(buttons.nth(i)).toHaveAttribute('href', /^https:\/\//);
     }
@@ -55,7 +82,6 @@ export default class MerchCards {
 
   /**
    * Checks that a visible checkout link exists for each WCS OSI.
-   * The OSI is the same in all locales, so the check does not use the button text.
    */
   async verifyCheckoutOffers(osis) {
     for (const osi of osis) {
